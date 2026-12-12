@@ -58,3 +58,6 @@ jobs:
     permissions:
       contents: write
     uses: ./.github/workflows/release.yml
+    secrets:
+      MORPHE_SIGNING_KEY: ${{ secrets.MORPHE_SIGNING_KEY }}
+      MLDSA_SIGNING_KEY: ${{ secrets.MLDSA_SIGNING_KEY }}

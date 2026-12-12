@@ -57,6 +57,18 @@ Before publishing, Linux CI patches each supported Slack base APK on pushes to `
 
 Maintainers with fixture access can run `bash test-patches.sh /path/to/fixtures` after `bash build.sh`. When changing Slack targets, add the gzip-compressed base APKs to the private fixtures repo, pin its commit in `ci.yml`, and update `scripts/slack.sha256` with hashes of the uncompressed files.
 
+## Verifying a release
+
+Starting with 1.2.1, Morphe Manager checks the embedded Ed25519 signature. The Slick key fingerprint is **870d 24c5 a7d4 fbca**. See [Morphe signing](https://github.com/MorpheApp/morphe-documentation/blob/main/docs/morphe-development/2_signing.md).
+
+For independent post-quantum verification, each release includes a detached [ML-DSA-87](https://csrc.nist.gov/pubs/fips/204/final) signature covering the entire signed bundle. Manager does not check this second signature. Use a trusted checkout containing the original public keys, JDK 27 and the Morphe JAR downloaded by `bash build.sh`. Download both assets into the same folder and run:
+
+```sh
+java -cp work/morphe.jar scripts/SignBundle.java verify /path/to/slick-android-1.2.1.mpp
+```
+
+Keep the adjacent `.mpp.mldsa87` filename intact. Only GitHub release assets are signed. The ordinary build and CI development artifacts are unsigned.
+
 ## Releasing
 
 After CI passes on `main`, [semantic-release](https://semantic-release.org/) reads the commits since the last release, builds the versioned bundle, tags it and publishes it to GitHub. Once the upload matches the local SHA-256, CI updates both Morphe metadata files together. Keep the [Morphe source](https://github.com/MorpheApp/morphe-manager/blob/main/docs/patch-sources.md) on `main` for stable updates. The optional `dev` branch publishes prereleases such as `1.3.0-dev.1` to its own metadata.

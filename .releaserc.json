@@ -22,11 +22,11 @@
       "writerOpts": { "linkReferences": false }
     }],
     ["@semantic-release/exec", {
-      "prepareCmd": "VERSION=${nextRelease.version} bash build.sh",
+      "prepareCmd": "java -cp work/morphe.jar scripts/SignBundle.java verify dist/slick-android-${nextRelease.version}.mpp",
       "successCmd": "bash publish-metadata.sh ${nextRelease.version}"
     }],
     ["@semantic-release/github", {
-      "assets": ["dist/slick-android-*.mpp"],
+      "assets": ["dist/slick-android-*.mpp", "dist/slick-android-*.mpp.mldsa87"],
       "releaseNameTemplate": "Slick Android ${nextRelease.version}",
       "successComment": false,
       "failComment": false,
