@@ -22,6 +22,7 @@ Slack should not be awful to use on Android. Let's fix that!
 - Show pronouns next to message timestamps
 - Who reacted next to reaction counts
 - Anonymous file names for uploads
+- Huddle noise suppression: turn on the Voice Focus noise filter Slack ships but never enables
 - Last seen: latest message activity per person
 - Cache cleaner: manage Slack's cache and storage
 - Feature flags: turn Slack features and experiments on or off
