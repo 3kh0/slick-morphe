@@ -372,7 +372,7 @@ public final class NativeSettings {
         image = make("slack.uikit.components.SKImageResource$Icon", 3, iconId, null, null);
       else {
         try {
-          image = Host.get(template, "image");
+          image = Host.get(template, "icon");
         } catch (ReflectiveOperationException | RuntimeException e) {
           Log.w("Slick", "Icon not found: " + icon, e);
         }
