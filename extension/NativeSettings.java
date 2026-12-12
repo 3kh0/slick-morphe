@@ -245,6 +245,14 @@ public final class NativeSettings {
           "Anonymous file names",
           "Replace uploaded file names with a random string.",
           true);
+      section(items, "Huddles");
+      row(
+          items,
+          "noise_suppression",
+          "microphone",
+          "Noise suppression",
+          "Filter background noise from your microphone. Rejoin a huddle to apply.",
+          true);
       section(items, "Local history");
       row(
           items,
