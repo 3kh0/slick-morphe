@@ -21,10 +21,12 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.WeakHashMap;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -58,13 +60,25 @@ public final class Reactors {
     stores.add(new WeakReference<>(store));
   }
 
+  // Reaction views are bound on the UI thread. Keep no strong references across screens.
+  private static final Set<Object> bound = Collections.newSetFromMap(new WeakHashMap<>());
+
+  static void refresh() {
+    for (Object view : new ArrayList<>(bound)) bind(view, true);
+  }
+
   public static void bind(Object view) {
+    bound.add(view);
     bind(view, true);
   }
 
   private static void bind(Object view, boolean fetch) {
-    if (!Settings.enabled("who_reacted")) return;
     try {
+      TextView count = (TextView) Host.get(view, "count");
+      if (!Settings.enabled("who_reacted")) {
+        render(count, Collections.emptyList(), 0);
+        return;
+      }
       Object model = Host.get(view, "viewModel");
       LinkedHashSet<String> ids = new LinkedHashSet<>();
       for (Object r : (Collection<?>) Host.get(model, "reactions"))
@@ -78,7 +92,7 @@ public final class Reactors {
         if (face != null) ready.add(face);
         else missing = true;
       }
-      render((TextView) Host.get(view, "count"), ready, ids.size() - shown.size());
+      render(count, ready, ids.size() - ready.size());
       if (fetch && missing) load(shown, new WeakReference<>(view), model);
     } catch (ReflectiveOperationException | RuntimeException e) {
       Log.e("Slick", "Reaction hook failed", e);
@@ -87,9 +101,14 @@ public final class Reactors {
 
   private static void render(TextView count, List<Bitmap> ready, int more) {
     CharSequence text = count.getText();
+    if (ready.isEmpty() && !(text instanceof Spanned)) return;
     SpannableStringBuilder s = new SpannableStringBuilder(text);
     Faces[] old = s.getSpans(0, s.length(), Faces.class);
-    if (old.length > 0) s.delete(s.getSpanStart(old[0]), s.length());
+    for (Faces span : old) {
+      int start = s.getSpanStart(span), end = s.getSpanEnd(span);
+      s.removeSpan(span);
+      s.delete(start, end);
+    }
     if (!ready.isEmpty()) {
       s.append('￼');
       s.setSpan(

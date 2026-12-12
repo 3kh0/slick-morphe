@@ -31,6 +31,8 @@ Open your profile in the top right, then **Preferences > Slick settings**. The o
 
 ## Selecting the right patch
 
+Supported Slack versions are **26.12.20.0** and **26.12.10.0**.
+
 For most people, **Slick Android** is the only patch you will need. It includes every individual patch, has ways of toggling features on and off within the app, and has the most polish.
 
 If you want to create a custom build, enable [Morphe's **Expert mode**](https://github.com/MorpheApp/morphe-manager/blob/main/docs/patching-expert-mode.md), deselect **Slick Android**, and select only the individual patches you want. This is not recommended unless you know what you're doing.

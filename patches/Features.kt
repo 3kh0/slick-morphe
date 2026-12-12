@@ -206,6 +206,28 @@ val messageLogger =
     slackPatch("Message logger", "Keep deleted messages and edit history visible.", "message_logger", "log") {
         dependsOn(archiveHooks)
         execute {
+            // InlineHistory calls these optimized Kotlin helpers reflectively.
+            fun copyParameters(type: String) =
+                classDefBy(type)
+                    .methods
+                    .single {
+                        it.name == "copy\$default" && it.returnType == type && it.accessFlags and 0x9 == 0x9
+                    }.parameterTypes
+                    .map { it.toString() }
+
+            val message = copyParameters("Lslack/model/Message;")
+            check(
+                message.size in 30..31 && message[1] == "Ljava/lang/String;" &&
+                    message[26] == "Ljava/lang/Boolean;" && message.drop(27).all { it == "I" },
+            ) { "Message timestamp copy layout changed" }
+            val row = copyParameters("Lslack/messagerendering/model/MessageViewModel;")
+            check(row.size == 12 && row[5] == "Z" && row.takeLast(3) == listOf("Z", "Z", "I")) {
+                "Message grouping copy layout changed"
+            }
+            check(classDefBy("Lkotlin/Lazy;").methods.any { it.name == "getValue" && it.parameterTypes.isEmpty() }) {
+                "History lazy accessor changed"
+            }
+
             val stateMethod =
                 findMethod("stateFromTs") {
                     it.parameterTypes == listOf("Lslack/model/Message;") &&

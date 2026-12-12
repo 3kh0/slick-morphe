@@ -12,7 +12,7 @@ internal val SLACK =
     Compatibility(
         name = "Slack",
         packageName = "com.Slack",
-        targets = listOf(AppTarget(version = "26.12.20.0")),
+        targets = listOf(AppTarget(version = "26.12.20.0"), AppTarget(version = "26.12.10.0")),
     )
 
 // Only the aggregate is recommended. Named dependencies remain selectable in Expert mode.

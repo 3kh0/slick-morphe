@@ -166,6 +166,7 @@ public final class NativeSettings {
                     Restart.change(activity, key, enabled);
                   } else {
                     Settings.preferences.edit().putBoolean(key, enabled).apply();
+                    if (key.equals("who_reacted")) Reactors.refresh();
                     if (key.equals("message_logger")) InlineHistory.invalidate(null, null);
                   }
                   changed();
