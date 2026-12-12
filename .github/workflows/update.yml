@@ -31,4 +31,4 @@ jobs:
           fi
           gh issue create --title "$title" --body "Google Play has Slack $latest; the newest supported version is $target.
 
-          Check the patches against the new APK, then replace the older target in \`patches/Selection.kt\`."
+          Check the patches against the new APK, then replace the older target in \`patches/Selection.kt\`. Update the private CI fixtures, pinned commit and fixture checksums together."

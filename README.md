@@ -51,6 +51,12 @@ bash lint.sh    # format and lint (--fix to apply!)
 
 Use **Add to Morphe** above to get automatic updates. In **Sources**, open Slick Android and tap **Version** to read what changed. After updating the source, patch Slack again to apply the changes. The Slick bundle version and the Slack APK version are independent.
 
+## Testing Slack compatibility
+
+Before publishing, Linux CI patches each supported Slack base APK on pushes to `main` and `dev`. Pull requests run lint and build without access to private APKs. These tests verify patch application and archive integrity. Check runtime behavior on Android separately.
+
+Maintainers with fixture access can run `bash test-patches.sh /path/to/fixtures` after `bash build.sh`. When changing Slack targets, add the gzip-compressed base APKs to the private fixtures repo, pin its commit in `ci.yml`, and update `scripts/slack.sha256` with hashes of the uncompressed files.
+
 ## Releasing
 
 After CI passes on `main`, [semantic-release](https://semantic-release.org/) reads the commits since the last release, builds the versioned bundle, tags it and publishes it to GitHub. Once the upload matches the local SHA-256, CI updates both Morphe metadata files together. Keep the [Morphe source](https://github.com/MorpheApp/morphe-manager/blob/main/docs/patch-sources.md) on `main` for stable updates. The optional `dev` branch publishes prereleases such as `1.3.0-dev.1` to its own metadata.

@@ -3,3 +3,4 @@
 work/
 dist/
 node_modules/
+/fixtures/
