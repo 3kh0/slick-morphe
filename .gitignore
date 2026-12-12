@@ -2,3 +2,4 @@
 *.log
 work/
 dist/
+node_modules/

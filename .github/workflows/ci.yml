@@ -35,3 +35,10 @@ jobs:
         with:
           name: slick-android
           path: dist/*.mpp
+
+  release:
+    needs: check
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev')
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release.yml
