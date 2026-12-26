@@ -19,7 +19,12 @@ Slack should not be awful to use on Android. Let's fix that!
 - Message logger: keep deleted messages and edit history
 - AMOLED theme: true black dark mode for the night owls
 - Custom font: choose Lexend or your own TTF/OTF
-- Show pronouns next to message timestamps
+- Show pronouns and the sender’s local time next to message timestamps
+- Set a private workspace nickname from the three-dot menu on a profile
+- Tap a timestamp to copy raw message text, IDs and timestamps
+- Long-press a reaction count to copy participant IDs or mentions
+- Show the character count while composing
+- Clear URLs: remove known tracking parameters when pasting plain links
 - Who reacted next to reaction counts
 - Anonymous file names for uploads
 - Huddle noise suppression: turn on the Voice Focus noise filter Slack ships but never enables
@@ -32,6 +37,8 @@ Open your profile in the top right, then **Preferences > Slick settings**. The o
 ## Selecting the right patch
 
 Supported Slack versions are **26.12.30.0** and **26.12.20.0**.
+
+Start with an unpatched Slack APK. Enable only one Slick source, especially when testing a local preview alongside the published release.
 
 For most people, **Slick Android** is the only patch you will need. It includes every individual patch, has ways of toggling features on and off within the app, and has the most polish.
 

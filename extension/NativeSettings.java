@@ -166,7 +166,7 @@ public final class NativeSettings {
                     Restart.change(activity, key, enabled);
                   } else {
                     Settings.preferences.edit().putBoolean(key, enabled).apply();
-                    if (key.equals("who_reacted")) Reactors.refresh();
+                    if (key.equals("who_reacted") || key.equals("copy_reacted")) Reactors.refresh();
                     if (key.equals("message_logger")) InlineHistory.invalidate(null, null);
                   }
                   changed();
@@ -225,7 +225,50 @@ public final class NativeSettings {
           "Who reacted",
           "Show the avatars of everyone who reacted next to each reaction",
           true);
+      row(
+          items,
+          "local_time",
+          "history",
+          "Local time",
+          "Show the sender’s current time when their UTC offset differs from yours.",
+          true);
+      row(
+          items,
+          "nicknames",
+          "user",
+          "Nicknames",
+          "Open a profile and choose Set nickname from the three-dot menu.",
+          true);
+      section(items, "Messages");
+      row(
+          items,
+          "copy_message",
+          "file",
+          "Copy message details",
+          "Tap a timestamp to copy raw text or Slack IDs.",
+          true);
+      row(
+          items,
+          "copy_reacted",
+          "add_reaction",
+          "Copy reacted",
+          "Long-press the reaction count to copy participant IDs or mentions.",
+          true);
+      row(
+          items,
+          "counter",
+          "keyboard",
+          "Character counter",
+          "Show the character count while composing a message.",
+          true);
       section(items, "Privacy");
+      row(
+          items,
+          "clear_urls",
+          "flag",
+          "Clear URLs",
+          "Remove known trackers from plain links pasted into messages.",
+          true);
       row(
           items,
           "block_telemetry",

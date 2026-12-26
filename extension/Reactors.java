@@ -75,14 +75,15 @@ public final class Reactors {
   private static void bind(Object view, boolean fetch) {
     try {
       TextView count = (TextView) Host.get(view, "count");
-      if (!Settings.enabled("who_reacted")) {
-        render(count, Collections.emptyList(), 0);
-        return;
-      }
       Object model = Host.get(view, "viewModel");
       LinkedHashSet<String> ids = new LinkedHashSet<>();
       for (Object r : (Collection<?>) Host.get(model, "reactions"))
         for (Object u : (Collection<?>) Host.get(r, "users")) ids.add(u.toString());
+      MessageActions.reactions(count, ids);
+      if (!Settings.enabled("who_reacted")) {
+        render(count, Collections.emptyList(), 0);
+        return;
+      }
       List<String> shown = new ArrayList<>(ids).subList(0, Math.min(ids.size(), SHOWN));
       List<Bitmap> ready = new ArrayList<>();
       boolean missing = false;
