@@ -138,7 +138,7 @@ public final class Reactors {
           for (Iterator<String> it = need.iterator(); it.hasNext(); ) {
             String id = it.next();
             tried.put(id, now);
-            Object user = Host.get(lookup.invoke(null, store, id, teamId), "obj");
+            Object user = Host.persisted(lookup.invoke(null, store, id, teamId));
             if (user == null) continue;
             String url = avatar(user);
             if (url != null) {

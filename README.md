@@ -16,7 +16,7 @@ Slack should not be awful to use on Android. Let's fix that!
 
 - Block telemetry: stop Slack usage events, performance traces and Sentry reports
 - Silent typing: don't send typing indicators
-- Message logger: keep deleted messages and edit history
+- Message logger: search local history, compare edits and view deleted messages
 - AMOLED theme: true black dark mode for the night owls
 - Custom font: choose Lexend or your own TTF/OTF
 - Show pronouns and the sender’s local time next to message timestamps
@@ -33,6 +33,14 @@ Slack should not be awful to use on Android. Let's fix that!
 - Feature flags: turn Slack features and experiments on or off
 
 Open your profile in the top right, then **Preferences > Slick settings**. The older profile menu also has a direct **Slick settings** shortcut.
+
+## Message logger
+
+Enable **Message logger** in Slick settings, then open **Message log**. Choose **Search messages** to find text from any retained version. Use **Filters** to narrow results by channel ID, author ID, capture date or event. Tap a result to compare revisions, switch to plain text, delete the local timeline or exclude the channel.
+
+**Local storage** controls retention for this account and workspace. The default is 30 days and 1,000 edited or deleted messages. You can choose 1, 7, 30 or 90 days and a limit of 100 to 2,000 messages. A separate buffer holds up to 1,000 ordinary messages. Each timeline keeps the earliest capture and up to 19 recent records within the chosen period.
+
+Slick saves up to 4,000 UTF-16 code units per capture on this device. Times reflect when Slick observed changes. Missing versions cannot be recovered. Excluding a channel removes its saved history and stops future captures until you remove the exclusion. Deleting one timeline leaves the channel enabled, so Slack may supply that message again. Neither action changes Slack's server data or the separate Last seen feature.
 
 ## Selecting the right patch
 

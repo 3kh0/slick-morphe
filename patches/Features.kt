@@ -19,9 +19,35 @@ import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 private const val OBJ = "(Ljava/lang/Object;)Ljava/lang/Object;"
 private const val RESULT = "move-result-object v0"
 
-internal val archiveHooks =
+// Slack renamed the public payload field and removed the four-argument factory in 26.12.30.
+private val persistedModels =
     bytecodePatch {
         dependsOn(modMenu)
+        execute {
+            val type = "Lslack/model/PersistedModelObj;"
+            val payload =
+                classDefBy(type).fields.single {
+                    it.name in setOf("obj", "modelObj") && it.type == "Ljava/lang/Object;" && it.accessFlags and 1 != 0
+                }
+            method("Lslick/android/Host;", "persisted").run {
+                removeInstructions(0, code.size)
+                addInstructions(
+                    0,
+                    """
+                    if-eqz p0, :empty
+                    check-cast p0, $type
+                    iget-object p0, p0, $type->${payload.name}:Ljava/lang/Object;
+                    :empty
+                    return-object p0
+                """,
+                )
+            }
+        }
+    }
+
+internal val archiveHooks =
+    bytecodePatch {
+        dependsOn(persistedModels)
         execute {
             val handler = mutableClassDefBy("Lslack/services/messages/eventhandlers/MessageEventHandler;")
             val transactions = mutableListOf<Pair<String, String>>()
@@ -304,6 +330,15 @@ val messageLogger =
                     }.parameterTypes
                     .map { it.toString() }
 
+            val base = "Lslack/model/PersistedModelObj;"
+            val persisted = "Lslack/model/PersistedMessageObj;"
+            val args = listOf("Lslack/model/Message;", "Ljava/lang/String;", "Lslack/model/MessageState;", "Ljava/lang/String;")
+            check(
+                classDefBy(base).methods.any { it.name == "from" && it.parameterTypes == args && it.returnType == persisted } ||
+                    classDefBy(persisted).methods.any { it.name == "<init>" && it.parameterTypes == args + listOf("Z", "Ljava/lang/Long;", "Ljava/lang/String;") },
+            ) {
+                "Deleted message construction changed"
+            }
             val message = copyParameters("Lslack/model/Message;")
             check(
                 message[1] == "Ljava/lang/String;" &&
@@ -386,11 +421,13 @@ val messageLogger =
                 "Lslack/features/messagedetails/messages/viewbinders/MessageDetailsViewBinder;" to
                     "Lslack/features/messagedetails/messages/viewholders/MessageDetailsViewHolder;",
             )) {
-                method(type, "bind") { it.parameterTypes.first() == holder }
-                    .addInstructions(
-                        0,
-                        "invoke-static/range {p1 .. p2}, Lslick/android/InlineEdits;->bind(Ljava/lang/Object;Ljava/lang/Object;)V",
-                    )
+                for (name in listOf("bind", "bindSplit")) {
+                    method(type, name) { it.parameterTypes.first() == holder }
+                        .addInstructions(
+                            0,
+                            "invoke-static/range {p0 .. p2}, Lslick/android/InlineEdits;->bind(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)V",
+                        )
+                }
             }
         }
     }
@@ -416,7 +453,7 @@ val copyReacted = slackPatch("Copy reacted", "Long-press a reaction count to cop
 
 val whoReacted =
     slackPatch("Who reacted", "Show reaction participants beside reaction counts.", "who_reacted") {
-        dependsOn(reactionBinding)
+        dependsOn(reactionBinding, persistedModels)
         execute {
             val dao = "Lslack/persistence/users/UserDao;"
             check(
