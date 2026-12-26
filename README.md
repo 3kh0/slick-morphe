@@ -31,7 +31,7 @@ Open your profile in the top right, then **Preferences > Slick settings**. The o
 
 ## Selecting the right patch
 
-Supported Slack versions are **26.12.20.0** and **26.12.10.0**.
+Supported Slack versions are **26.12.30.0** and **26.12.20.0**.
 
 For most people, **Slick Android** is the only patch you will need. It includes every individual patch, has ways of toggling features on and off within the app, and has the most polish.
 

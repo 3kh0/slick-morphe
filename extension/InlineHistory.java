@@ -420,9 +420,11 @@ public final class InlineHistory {
     }
     args[0] = message;
     args[1] = entry.ts;
-    // Slack retains 27 arguments before the Kotlin default masks. Only override ts.
-    Arrays.fill(args, 27, args.length, -1);
-    args[27] = ~16;
+    // R8 changes the argument count before the trailing Kotlin masks. Only override ts.
+    int masks = types.length;
+    while (types[masks - 1] == int.class) masks--;
+    Arrays.fill(args, masks, args.length, -1);
+    args[masks] = ~16;
     message = copy.invoke(null, args);
     Object state = Host.messageState(message);
     Class<?> pmoType = Class.forName("slack.model.PersistedMessageObj");

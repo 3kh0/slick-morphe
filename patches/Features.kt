@@ -12,6 +12,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 
 private const val OBJ = "(Ljava/lang/Object;)Ljava/lang/Object;"
@@ -22,19 +23,45 @@ internal val archiveHooks =
         dependsOn(modMenu)
         execute {
             val handler = mutableClassDefBy("Lslack/services/messages/eventhandlers/MessageEventHandler;")
-            method(
-                "Lslack/intune/NoOpIntuneIntegration\$\$ExternalSyntheticLambda0;",
-                "invoke\$slack\$messages\$impl\$v2\$MessageRangeTransactionDaoImpl\$persistMessagesAndRanges\$2\$\$ExternalSyntheticLambda0",
-            ).run {
-                check(registers == 18)
-                val (i, x) =
-                    indexed { it.opcode == Opcode.CHECK_CAST && it.cast == "Lslack/persistence/messages/MessageHistoryChunk;" }
-                        .one()
-                check(x.reg == 2)
-                // Pinned transaction locals: owner v3, chunk v2, nullable thread v9, trace v11.
+            val transactions = mutableListOf<Pair<String, String>>()
+            classDefForEach { c ->
+                for (m in c.methods) {
+                    if (m.name != "invoke" && !m.name.startsWith("invoke\$")) continue
+                    if (m.parameterTypes != listOf("Ljava/lang/Object;")) continue
+                    val instructions = m.implementation?.instructions ?: continue
+                    if (instructions.any { it.opcode == Opcode.CHECK_CAST && it.cast == "Lslack/persistence/messages/MessageHistoryChunk;" }) {
+                        transactions += c.type to m.name
+                    }
+                }
+            }
+            val (owner, transaction) = transactions.single()
+            method(owner, transaction).run {
+                val (i, read) =
+                    indexed {
+                        it.opcode == Opcode.IGET_OBJECT &&
+                            it.field?.definingClass == "Lslack/persistence/messages/MessageHistoryChunk;" &&
+                            it.field?.name == "messages"
+                    }.one()
+
+                // The transaction loop is shared across builds, but R8 assigns different registers.
+                val casts = code.subList(i - 18, i).filter { it.opcode == Opcode.CHECK_CAST }
+
+                fun castRegister(type: String) = casts.single { it.cast == type }.reg
+                val fetcher = castRegister("Lslack/lists/fetching/Fetcher;")
+                val trace = castRegister("Lslack/telemetry/tracing/TraceContext;")
+                val chunk = castRegister("Lslack/persistence/messages/MessageHistoryChunk;")
+                check((code[i - 10].ref as? MethodReference)?.name == "getThreadTs")
+                check(code[i - 9].opcode == Opcode.MOVE_RESULT_OBJECT)
+                val thread = code[i - 9].reg
+                // The messages read overwrites its destination. Borrow it to pass high trace registers.
+                val scratch = read.reg
+                check((read as TwoRegisterInstruction).registerB == chunk)
+                check(scratch !in listOf(fetcher, chunk, thread))
+                val args = "v$fetcher, v$chunk, v$thread, v$scratch"
                 addInstructions(
-                    i + 1,
-                    "invoke-static {v3, v2, v9, v11}, Lslick/android/Archive;->history(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/String;Ljava/lang/Object;)V",
+                    i,
+                    "move-object/from16 v$scratch, v$trace\n" +
+                        "invoke-static {$args}, Lslick/android/Archive;->history(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/String;Ljava/lang/Object;)V",
                 )
             }
             for ((name, type, callback) in listOf(
@@ -217,8 +244,9 @@ val messageLogger =
 
             val message = copyParameters("Lslack/model/Message;")
             check(
-                message.size in 30..31 && message[1] == "Ljava/lang/String;" &&
-                    message[26] == "Ljava/lang/Boolean;" && message.drop(27).all { it == "I" },
+                message[1] == "Ljava/lang/String;" &&
+                    message.indexOfLast { it != "I" } in listOf(26, 29) &&
+                    message.takeLastWhile { it == "I" }.size in 3..4,
             ) { "Message timestamp copy layout changed" }
             val row = copyParameters("Lslack/messagerendering/model/MessageViewModel;")
             check(row.size == 12 && row[5] == "Z" && row.takeLast(3) == listOf("Z", "Z", "I")) {
