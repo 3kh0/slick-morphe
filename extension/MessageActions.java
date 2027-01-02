@@ -36,6 +36,7 @@ public final class MessageActions {
 
     if (copy) {
       options.put("Copy raw message", Host.string(metadata, "messageText"));
+      options.put("Copy as Markdown", Markdown.from(Host.string(metadata, "messageText")));
       options.put("Copy user ID", id);
       options.put("Copy channel ID", Host.string(metadata, "channelId"));
       options.put("Copy message timestamp", Host.string(metadata, "ts"));

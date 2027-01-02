@@ -21,7 +21,7 @@ Slack should not be awful to use on Android. Let's fix that!
 - Custom font: choose Lexend or your own TTF/OTF
 - Show pronouns and the sender’s local time next to message timestamps
 - Set a private workspace nickname from the three-dot menu on a profile
-- Tap a timestamp to copy raw message text, IDs and timestamps
+- Tap a timestamp to copy a message as Markdown, or its raw text, IDs and timestamps
 - Long-press a reaction count to copy participant IDs or mentions
 - Show the character count while composing
 - Clear URLs: remove known tracking parameters when pasting plain links
